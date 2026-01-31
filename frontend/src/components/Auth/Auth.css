@@ -1,0 +1,116 @@
+/* ================================
+   Auth Layout
+================================ */
+.auth-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 70px);
+  padding: 2rem;
+}
+
+/* ================================
+   Auth Card
+================================ */
+.auth-form {
+  background: var(--bg-surface);
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-strong);
+  width: 100%;
+  max-width: 400px;
+}
+
+/* ================================
+   Title
+================================ */
+.auth-form h2 {
+  margin-bottom: 1.75rem;
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--text-primary);
+}
+
+/* ================================
+   Inputs
+================================ */
+.auth-form input {
+  width: 100%;
+  padding: 0.85rem 0.9rem;
+  margin-bottom: 1rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-form input::placeholder {
+  color: var(--text-muted);
+}
+
+.auth-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.45);
+}
+
+/* ================================
+   Primary Button
+================================ */
+.auth-form button {
+  width: 100%;
+  padding: 0.85rem;
+  margin-top: 0.5rem;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.2s ease;
+}
+
+.auth-form button:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+/* ================================
+   Footer Text
+================================ */
+.auth-form p {
+  text-align: center;
+  margin-top: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.auth-form a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-form a:hover {
+  text-decoration: underline;
+}
+
+/* ================================
+   Error State
+================================ */
+.error {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
