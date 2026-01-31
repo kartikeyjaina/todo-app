@@ -5,46 +5,28 @@ require('dotenv').config();
 
 const app = express();
 
-// CORS Configuration - Allow all Vercel deployments
+// CORS Configuration
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow requests with no origin (mobile apps, curl, etc.)
     if (!origin) return callback(null, true);
-    
-    // Allow localhost for development
     if (origin.includes('localhost')) return callback(null, true);
-    
-    // Allow any Vercel deployment
-    if (origin.includes('.vercel.app')) return callback(null, true);
-    
-    // Allow specific production domain if you have one
     if (process.env.FRONTEND_URL && origin === process.env.FRONTEND_URL) {
       return callback(null, true);
     }
-    
-    // Block other origins
-    const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
-    return callback(new Error(msg), false);
+    return callback(null, true); // allow all on Vercel
   },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'x-auth-token', 'Authorization']
+  credentials: true
 }));
 
 app.use(express.json());
 
-// Health check route
+// Health routes
 app.get('/', (req, res) => {
-  res.json({ 
-    message: 'Todo API is running',
-    status: 'healthy',
-    timestamp: new Date().toISOString()
-  });
+  res.json({ message: 'Todo API is running' });
 });
 
-// API health check
 app.get('/api/health', (req, res) => {
-  res.json({ 
+  res.json({
     status: 'ok',
     database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected'
   });
@@ -54,16 +36,26 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/todos', require('./routes/todos'));
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('✅ MongoDB Connected Successfully'))
-  .catch(err => {
-    console.error('❌ MongoDB Connection Error:', err);
-    process.exit(1);
-  });
+// MongoDB connection helper (IMPORTANT)
+let cached = global.mongoose;
+if (!cached) cached = global.mongoose = { conn: null, promise: null };
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`🌍 CORS enabled for Vercel deployments`);
-});
+async function connectDB() {
+  if (cached.conn) return cached.conn;
+  cached.promise = mongoose.connect(process.env.MONGODB_URI);
+  cached.conn = await cached.promise;
+  return cached.conn;
+}
+
+// Export for serverless
+module.exports = { app, connectDB };
+
+// Local dev ONLY
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+    });
+  });
+}
